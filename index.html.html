@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilet Transport Chișinău</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #000;
+    --bubble-in: #2c2c2e;
+    --bubble-out: #34c759;
+    --text-primary: #ffffff;
+    --text-secondary: #8e8e93;
+    --text-timestamp: #636366;
+    --accent-green: #34c759;
+    --accent-blue: #0a84ff;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: #000;
+  }
+
+  body {
+    color: var(--text-primary);
+    font-family: var(--font);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    height: 100%;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #000;
+  }
+
+  /* ── Nav bar only — no fake status bar ── */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    padding: 16px 16px 12px;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent-blue);
+    font-size: 17px;
+    font-weight: 400;
+    cursor: pointer;
+    min-width: 60px;
+  }
+  .back-count {
+    background: #3a3a3c;
+    color: #fff;
+    border-radius: 12px;
+    padding: 1px 9px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .nav-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .nav-avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: #4a4a6a;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-avatar svg { width: 26px; height: 26px; fill: #c7c7cc; }
+
+  .nav-name-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .nav-chevron { color: var(--text-secondary); font-size: 14px; }
+
+  .nav-right {
+    min-width: 60px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .nav-right svg { width: 30px; height: 30px; fill: var(--accent-blue); }
+
+  /* ── Chat ── */
+  .chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    scrollbar-width: none;
+  }
+  .chat::-webkit-scrollbar { display: none; }
+
+  .date-header {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--text-timestamp);
+    margin: 14px 0 8px;
+    letter-spacing: 0.1px;
+  }
+
+  .row-out { display: flex; justify-content: flex-end; margin: 2px 0; }
+  .row-in  { display: flex; justify-content: flex-start; margin: 2px 0; }
+
+  .bubble-out {
+    background: var(--bubble-out);
+    color: #fff;
+    border-radius: 20px 20px 5px 20px;
+    padding: 10px 16px;
+    max-width: 68%;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.2px;
+  }
+
+  .bubble-in {
+    background: var(--bubble-in);
+    color: var(--text-primary);
+    border-radius: 20px 20px 20px 5px;
+    padding: 12px 16px;
+    max-width: 80%;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: -0.1px;
+  }
+  .bubble-in strong {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ticket-bubble {
+    background: var(--bubble-in);
+    color: var(--text-primary);
+    border-radius: 20px 20px 20px 5px;
+    padding: 16px 18px 18px;
+    max-width: 80%;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.0;
+    letter-spacing: -0.1px;
+  }
+  .ticket-bubble .t-line { display: block; padding: 5px 0; }
+  .ticket-bubble .t-underline { text-decoration: underline; text-underline-offset: 3px; }
+  .ticket-bubble .t-operator { font-size: 16px; font-weight: 400; margin-bottom: 4px; }
+
+  /* ── Input bar ── */
+  .input-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 34px;
+    background: #000;
+    border-top: 0.5px solid #1c1c1e;
+    flex-shrink: 0;
+  }
+
+  .plus-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid #3a3a3c;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .plus-btn svg { width: 14px; height: 14px; }
+
+  .input-pill {
+    flex: 1;
+    background: transparent;
+    border: 1px solid #3a3a3c;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    transition: border-color 0.15s;
+    min-height: 36px;
+  }
+  .input-pill:focus-within { border-color: #555; }
+
+  #bordInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-secondary);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 400;
+    padding: 7px 0;
+    caret-color: #fff;
+    letter-spacing: -0.1px;
+    -moz-appearance: textfield;
+  }
+  #bordInput::-webkit-outer-spin-button,
+  #bordInput::-webkit-inner-spin-button { -webkit-appearance: none; }
+  #bordInput::placeholder { color: #636366; }
+  #bordInput:focus { color: #fff; }
+
+  .mic-btn {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .mic-btn svg { width: 18px; height: 18px; fill: #636366; }
+
+  #sendBtn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  #sendBtn.active { opacity: 1; pointer-events: all; }
+  #sendBtn:active { transform: scale(0.88); }
+  #sendBtn svg { width: 14px; height: 14px; fill: #fff; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.94) translateY(5px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .pop { animation: popIn 0.2s cubic-bezier(0.34,1.4,0.64,1) both; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+  .shake { animation: shake 0.3s ease; border-color: #ff3b30 !important; }
+
+  .typing-bubble {
+    background: var(--bubble-in);
+    border-radius: 20px 20px 20px 5px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    background: #636366;
+    border-radius: 50%;
+    animation: bounce 1.1s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.18s; }
+  .dot:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30%          { transform: translateY(-5px); }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Nav bar — fără status bar fals -->
+  <div class="nav-bar">
+    <div class="back-btn">
+      <svg width="10" height="17" viewBox="0 0 10 17" fill="none"><path d="M8.5 1 L1 8.5 L8.5 16" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="back-count">38</span>
+    </div>
+    <div class="nav-center">
+      <div class="nav-avatar">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+      <div class="nav-name-row">
+        <span class="nav-name">4000</span>
+        <span class="nav-chevron">›</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C6.84 21 3 14.16 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+    </div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input-bar">
+    <button class="plus-btn">
+      <svg viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="#8e8e93" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="input-pill" id="inputWrap">
+      <input type="number" id="bordInput" placeholder="Text Message • SMS" inputmode="numeric" min="1" max="9999">
+      <div class="mic-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 9a6.5 6.5 0 0 1-13 0H4a8 8 0 0 0 7.5 7.97V21h1v-3.03A8 8 0 0 0 20 10h-1.5z"/></svg>
+      </div>
+    </div>
+    <button id="sendBtn">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+  const chat      = document.getElementById('chat');
+  const input     = document.getElementById('bordInput');
+  const sendBtn   = document.getElementById('sendBtn');
+  const inputWrap = document.getElementById('inputWrap');
+
+  input.addEventListener('input', () => {
+    const hasVal = input.value.trim().length > 0;
+    sendBtn.classList.toggle('active', hasVal);
+    document.querySelector('.mic-btn').style.display = hasVal ? 'none' : 'flex';
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') sendBtn.click(); });
+  sendBtn.addEventListener('click', send);
+
+  function send() {
+    const raw = input.value.trim();
+    if (!raw || isNaN(raw) || parseInt(raw) < 1) {
+      inputWrap.classList.add('shake');
+      setTimeout(() => inputWrap.classList.remove('shake'), 350);
+      return;
+    }
+    const bord = parseInt(raw);
+    const now  = new Date();
+
+    addDateHeader(smsDate(now));
+    addBubble('out', bord.toString());
+
+    input.value = '';
+    sendBtn.classList.remove('active');
+    document.querySelector('.mic-btn').style.display = 'flex';
+
+    const typingRow = addTyping();
+    setTimeout(() => {
+      typingRow.remove();
+      const isRTEC = bord >= 1000;
+      const op     = isRTEC ? 'RTEC' : 'PUA';
+      const prefix = isRTEC ? 'MCT' : 'MCA';
+      const num    = String(Math.floor(Math.random() * 899999) + 100000).padStart(9, '0');
+      const nr     = `${prefix}-${num}`;
+      addDateHeader(smsDate(now));
+      addTicket({ bord, op, nr, date: now });
+    }, 1000);
+  }
+
+  function addDateHeader(text) {
+    const el = document.createElement('div');
+    el.className = 'date-header pop';
+    el.textContent = text;
+    chat.appendChild(el);
+    scrollDown();
+  }
+
+  function addBubble(dir, html) {
+    const row = document.createElement('div');
+    row.className = `row-${dir} pop`;
+    const bub = document.createElement('div');
+    bub.className = dir === 'out' ? 'bubble-out' : 'bubble-in';
+    bub.innerHTML = html;
+    row.appendChild(bub);
+    chat.appendChild(row);
+    scrollDown();
+  }
+
+  function addTyping() {
+    const row = document.createElement('div');
+    row.className = 'row-in pop';
+    row.innerHTML = `<div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+    chat.appendChild(row);
+    scrollDown();
+    return row;
+  }
+
+  function addTicket({ bord, op, nr, date }) {
+    const fullName = op === 'RTEC'
+      ? 'Regia Transport Electric (RTEC)'
+      : 'Parcul Urban de Autobuze (PUA)';
+
+    const row = document.createElement('div');
+    row.className = 'row-in pop';
+    const bub = document.createElement('div');
+    bub.className = 'ticket-bubble';
+    bub.innerHTML =
+      `<span class="t-line t-operator">IM ${op}</span>` +
+      `<span class="t-line">Bilet Nr <span class="t-underline">${nr}</span></span>` +
+      `<span class="t-line"><span class="t-underline">${fmtDate(date)}</span></span>` +
+      `<span class="t-line">Pret <span class="t-underline">7 MDL</span></span>` +
+      `<span class="t-line">Bord ${bord}</span>`;
+    row.appendChild(bub);
+    chat.appendChild(row);
+    scrollDown();
+
+    setTimeout(() => {
+      addDateHeader(smsDate(date));
+      addBubble('in', `Plată cu succes!<br><strong>7 MDL</strong> achitați către ${fullName}.`);
+    }, 420);
+  }
+
+  function scrollDown() {
+    requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
+  }
+
+  function smsDate(d) {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    return `${days[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function fmtDate(d) {
+    return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function pad(n) { return String(n).padStart(2,'0'); }
+</script>
+</body>
+</html>
